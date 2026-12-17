@@ -987,13 +987,9 @@ class session
 		// Remove the defunct sessions
 		//---------------------------------
 
-		if (($this->session_dead_id != 0) and (!empty($this->session_dead_id)))
-		{
-			$extra = " or id='" . $this->session_dead_id . "'";
-		} else
-		{
-			$extra = "";
-		}
+		// Раньше это был один DELETE с условиями через OR: он не мог использовать
+		// индексы и на каждый гостевой запрос просматривал всю таблицу.
+		// Теперь три отдельных запроса, каждый по своему индексу.
 
 		$ibforums->vars['session_expiration'] = $ibforums->vars['session_expiration']
 			? (time() - $ibforums->vars['session_expiration'])
@@ -1001,8 +997,21 @@ class session
 
 		$ibforums->db->exec(
 		    "DELETE FROM ibf_sessions
-			WHERE running_time < {$ibforums->vars['session_expiration']}
-			OR ip_address='" . $this->ip_address . "'" . $extra);
+			WHERE ip_address='" . $this->ip_address . "'");
+
+		if (($this->session_dead_id != 0) and (!empty($this->session_dead_id))) {
+			$ibforums->db->exec(
+			    "DELETE FROM ibf_sessions
+				WHERE id='" . $this->session_dead_id . "'");
+		}
+
+		// Протухшие сессии чистим в среднем на каждый 50-й гостевой запрос:
+		// списки "кто онлайн" и так фильтруют по running_time.
+		if (mt_rand(1, 50) === 1) {
+			$ibforums->db->exec(
+			    "DELETE FROM ibf_sessions
+				WHERE running_time < {$ibforums->vars['session_expiration']}");
+		}
 
 		$this->session_id = md5(uniqid(microtime()));
 
