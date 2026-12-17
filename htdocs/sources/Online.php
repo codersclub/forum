@@ -53,6 +53,14 @@ class Online
 			$std->Error(array('LEVEL' => 1, 'MSG' => 'no_permission'));
 		}
 
+		// Боты и гости не видят список: краулеры обходят все комбинации
+		// сортировки/фильтра/страниц и кладут БД тяжёлым запросом по ibf_sessions.
+		// Гости закрыты, потому что большинство ботов по User-Agent не опознаётся.
+		if ($ibforums->is_bot == 1 || empty($ibforums->member['id']))
+		{
+			$std->Error(array('LEVEL' => 1, 'MSG' => 'no_permission'));
+		}
+
 		// Disable negative 'st' value
 		if ($ibforums->input['st'] < 0)
 		{
