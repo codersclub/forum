@@ -38,7 +38,8 @@ RUN sed -i 's|deb.debian.org|archive.debian.org|g' /etc/apt/sources.list \
     && docker-php-ext-install zip \
     && docker-php-ext-install pdo_mysql \
     # 3. Cleanup Dependencies
-    && apt-get clean; rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* /usr/share/doc/* \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* /usr/share/doc/* \
       && ln -sf /usr/share/zoneinfo/Etc/UTC /etc/localtime \
     # 4. Create User
     && useradd -u $UID -m sources
