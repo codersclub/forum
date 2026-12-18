@@ -15,7 +15,10 @@ ARG UID=1000
 #   Install Dependencies
 # ------------------------------------------------------------------------------
 
-RUN apt-get update \
+# Debian bullseye (база образа php:7.4) снят с поддержки, его пакеты
+# переехали с deb.debian.org на archive.debian.org.
+RUN sed -i 's|deb.debian.org|archive.debian.org|g' /etc/apt/sources.list \
+    && apt-get update \
     && apt-get -y --no-install-recommends install \
       libzip-dev \
       libicu-dev \
