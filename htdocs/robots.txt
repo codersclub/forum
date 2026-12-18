@@ -8,6 +8,10 @@ Disallow: /next/
 Disallow: /photo/
 Disallow: /storage/
 Disallow: /vb/
+Disallow: /*act=Online
+Disallow: /*act=Print
+Disallow: /*act=Track
+Disallow: /*act=Forward
 Allow: /
 
 Host: forum.sources.ru
