@@ -37,6 +37,7 @@ RUN sed -i 's|deb.debian.org|archive.debian.org|g' /etc/apt/sources.list \
     && docker-php-ext-install gmp \
     && docker-php-ext-install zip \
     && docker-php-ext-install pdo_mysql \
+    && docker-php-ext-install opcache \
     # 3. Cleanup Dependencies
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* /usr/share/doc/* \
